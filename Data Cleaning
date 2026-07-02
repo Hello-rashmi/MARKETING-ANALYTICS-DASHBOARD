@@ -1,0 +1,28 @@
+import pandas as pd
+
+df = pd.read_csv("/content/global_ads_performance_dataset.csv")
+
+df["date"] = pd.to_datetime(df["date"], format="%Y-%m-%d")
+
+
+df["CTR"] = (df["clicks"] / df["impressions"]) * 100
+
+df["CPC"] = df["ad_spend"] / df["clicks"]
+
+df["CPA"] = df["ad_spend"] / df["conversions"]
+
+df["Conversion Rate"] = (df["conversions"] / df["clicks"]) * 100
+
+df["ROAS"] = df["revenue"] / df["ad_spend"]
+
+df["ROI"] = ((df["revenue"] - df["ad_spend"]) / df["ad_spend"]) * 100
+
+weekly = df.groupby(pd.Grouper(key="date", freq="W")).agg(
+{
+    "ad_spend":"sum",
+    "revenue":"sum",
+    "clicks":"sum",
+    "conversions":"sum"
+})
+
+weekly["ROAS"] = weekly["revenue"] / weekly["ad_spend"]
